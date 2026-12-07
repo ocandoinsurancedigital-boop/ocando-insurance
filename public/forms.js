@@ -99,7 +99,7 @@
       f('phone', 'Teléfono', 'Phone', 'tel', { req: 1, ac: 'tel' }),
       f('email', 'Correo', 'Email', 'email', { req: 1, ac: 'email' }),
       stateField(),
-      sel('status', 'Situación', 'Status', [['lic', 'Tengo licencia', 'Licensed'], ['study', 'Estoy estudiando', 'Studying'], ['none', 'Sin licencia', 'Not licensed'], ['agency', 'Tengo una agencia', 'I own an agency']], { req: 1 }),
+      sel('status', 'Situación', 'Status', [['lic', 'Tengo licencia', 'Licensed'], ['study', 'Estoy estudiando', 'Studying'], ['none', 'Sin licencia', 'Not licensed'], ['agency', 'Tengo una agencia', 'I own an agency']], { req: 1, pathOpts: { licensed: ['lic'], academy: ['none', 'study'], agency: ['agency'] } }),
       sel('ltype', 'Tipo de licencia', 'License type', [['h', 'Salud', 'Health'], ['l', 'Vida', 'Life'], ['b', 'Ambas', 'Both']], { req: 1, show: v => v.status === 'lic' }),
       f('years', 'Años de experiencia', 'Years of experience', 'number', { min: 0, max: 60, show: v => v.status === 'lic' }),
       f('agencyName', 'Nombre de la agencia', 'Agency name', 'text', { req: 1, show: v => v.status === 'agency' }),
@@ -166,7 +166,10 @@
       if (fd.type === 'select') {
         input = node('select');
         if (!fd.opts.some(o => o[0] === '')) input.add(new Option(L('Selecciona', 'Select an option'), ''));
-        const opts = fd.sort ? [...fd.opts].sort((a, b) => L(a[1], a[2]).localeCompare(L(b[1], b[2]), en() ? 'en' : 'es')) : fd.opts;
+        const only = fd.pathOpts && current.path && fd.pathOpts[current.path];
+        const baseOpts = only ? fd.opts.filter(o => only.includes(o[0])) : fd.opts;
+        if (only && only.length === 1) label.style.display = 'none';
+        const opts = fd.sort ? [...baseOpts].sort((a, b) => L(a[1], a[2]).localeCompare(L(b[1], b[2]), en() ? 'en' : 'es')) : baseOpts;
         opts.forEach(o => input.add(new Option(L(o[1], o[2]), o[0])));
         if (fd.ac) input.autocomplete = fd.ac;
       } else if (fd.type === 'textarea') {
@@ -237,11 +240,11 @@
     toggle();
   }
 
-  function open(key, preset) {
+  function open(key, preset, pathKey) {
     const base = SERVICES[key];
     if (!base) return;
     const def = base.alias ? { ...SERVICES[base.alias], es: base.es, en: base.en } : base;
-    current = { key, def };
+    current = { key, def, path: key === 'join' ? pathKey : null };
     values = { lang: root.lang, ...(base.preset || {}), ...(preset || {}) };
     requestId = null; lastSig = '';
     render();
@@ -343,7 +346,7 @@
     if (t) {
       const v = t.dataset.open;
       if (t.tagName === 'A' && t.getAttribute('href') === '#servicios') e.preventDefault();
-      if (v.startsWith('join:')) open('join', { status: JOIN_PRESET[v.slice(5)] });
+      if (v.startsWith('join:')) open('join', { status: JOIN_PRESET[v.slice(5)] }, v.slice(5));
       else open(v);
       return;
     }
