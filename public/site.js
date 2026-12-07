@@ -20,7 +20,7 @@
     const timers = [];
     const metaColor = $('meta[name=theme-color]');
     const metaBefore = metaColor && metaColor.content;
-    if (metaColor) metaColor.content = '#020d11';
+    if (metaColor) metaColor.content = '#00091a';
     let done = false, skipping = false;
     const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
     function end() {
@@ -30,7 +30,7 @@
       root.classList.remove('intro', 'intro-lite', 'intro-leaving', 'intro-skip');
       const el = document.getElementById('brand-intro');
       if (el) el.remove();
-      if (metaColor && metaBefore) metaColor.content = root.dataset.theme === 'dark' ? '#061b23' : '#f6f3eb';
+      if (metaColor && metaBefore) metaColor.content = root.dataset.theme === 'dark' ? '#000d24' : '#f6f3eb';
       events.forEach(e => removeEventListener(e, skip, true));
       document.removeEventListener('animationstart', onStart, true);
       document.removeEventListener('animationend', onEnd, true);
@@ -96,7 +96,7 @@
       a.href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(en ? eng : es);
     });
     const metaColor = $('meta[name=theme-color]');
-    if (metaColor && !root.classList.contains('intro')) metaColor.content = dark ? '#061b23' : '#f6f3eb';
+    if (metaColor && !root.classList.contains('intro')) metaColor.content = dark ? '#000d24' : '#f6f3eb';
     alts.forEach(a => a.el.setAttribute('alt', a[root.lang]));
     composeHeadline();
     document.dispatchEvent(new CustomEvent('oc-lang'));

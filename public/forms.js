@@ -21,11 +21,14 @@
   const f = (name, es, eng, type = 'text', extra = {}) => ({ name, es, en: eng, type, ...extra });
   const sel = (name, es, eng, opts, extra = {}) => f(name, es, eng, 'select', { opts, ...extra });
 
+  const STATES = [['AL','Alabama','Alabama'],['AK','Alaska','Alaska'],['AZ','Arizona','Arizona'],['AR','Arkansas','Arkansas'],['CA','California','California'],['CO','Colorado','Colorado'],['CT','Connecticut','Connecticut'],['DE','Delaware','Delaware'],['DC','Distrito de Columbia','District of Columbia'],['FL','Florida','Florida'],['GA','Georgia','Georgia'],['HI','Hawái','Hawaii'],['ID','Idaho','Idaho'],['IL','Illinois','Illinois'],['IN','Indiana','Indiana'],['IA','Iowa','Iowa'],['KS','Kansas','Kansas'],['KY','Kentucky','Kentucky'],['LA','Luisiana','Louisiana'],['ME','Maine','Maine'],['MD','Maryland','Maryland'],['MA','Massachusetts','Massachusetts'],['MI','Míchigan','Michigan'],['MN','Minnesota','Minnesota'],['MS','Misisipi','Mississippi'],['MO','Misuri','Missouri'],['MT','Montana','Montana'],['NE','Nebraska','Nebraska'],['NV','Nevada','Nevada'],['NH','Nuevo Hampshire','New Hampshire'],['NJ','Nueva Jersey','New Jersey'],['NM','Nuevo México','New Mexico'],['NY','Nueva York','New York'],['NC','Carolina del Norte','North Carolina'],['ND','Dakota del Norte','North Dakota'],['OH','Ohio','Ohio'],['OK','Oklahoma','Oklahoma'],['OR','Oregón','Oregon'],['PA','Pensilvania','Pennsylvania'],['RI','Rhode Island','Rhode Island'],['SC','Carolina del Sur','South Carolina'],['SD','Dakota del Sur','South Dakota'],['TN','Tennessee','Tennessee'],['TX','Texas','Texas'],['UT','Utah','Utah'],['VT','Vermont','Vermont'],['VA','Virginia','Virginia'],['WA','Washington','Washington'],['WV','Virginia Occidental','West Virginia'],['WI','Wisconsin','Wisconsin'],['WY','Wyoming','Wyoming']];
+  const stateField = () => sel('state', 'Estado', 'State', STATES, { req: 1, ac: 'address-level1', sort: 1 });
+
   const COMMON_TOP = [
     f('name', 'Nombre completo', 'Full name', 'text', { req: 1, ac: 'name' }),
     f('phone', 'Teléfono / WhatsApp', 'Phone / WhatsApp', 'tel', { req: 1, ac: 'tel' }),
-    f('state', 'Estado', 'State', 'text', { req: 1, ac: 'address-level1' }),
-    f('zip', 'Código postal (ZIP)', 'ZIP code', 'text', { req: 1, ac: 'postal-code', max: 10 }),
+    stateField(),
+    f('zip', 'Código postal (ZIP)', 'ZIP code', 'text', { req: 1, ac: 'postal-code', max: 10, zip: 1 }),
     sel('lang', 'Idioma preferido', 'Preferred language', [['es', 'Español', 'Spanish'], ['en', 'English', 'English']], { req: 1 }),
     sel('time', 'Mejor horario para contactarte', 'Best time to reach you', TIME)
   ];
@@ -49,8 +52,8 @@
       sel('partab', '¿Ya tienes Parte A y B?', 'Do you have Part A and B?', YN, { req: 1 }),
       sel('medicaid', '¿Tienes Medicaid?', 'Do you have Medicaid?', [['y', 'Sí', 'Yes'], ['n', 'No', 'No'], ['?', 'No sé', 'Not sure']], { req: 1 }),
       sel('who', '¿Quién llena el formulario?', 'Who is filling this out?', [['me', 'Yo', 'Me'], ['fam', 'Un familiar', 'A family member']], { req: 1 })],
-      notice: ['No ofrecemos todos los planes disponibles en su área. Actualmente representamos [número] organizaciones que ofrecen [número] productos en su área. Comuníquese con Medicare.gov, 1-800-MEDICARE o con su Programa Estatal de Asistencia sobre Seguros de Salud (SHIP) para obtener información sobre todas sus opciones.',
-        'We do not offer every plan available in your area. Currently we represent [number] organizations which offer [number] products in your area. Please contact Medicare.gov, 1-800-MEDICARE, or your local State Health Insurance Program (SHIP) to get information on all of your options.'] },
+      notice: ['No ofrecemos todos los planes disponibles en su área. Solo representamos a las organizaciones con las que tenemos contrato, por lo que puede haber otros planes y productos disponibles para usted. Comuníquese con Medicare.gov, 1‑800‑MEDICARE o con su Programa Estatal de Asistencia sobre Seguros de Salud (SHIP) para obtener información sobre todas sus opciones.',
+        'We do not offer every plan available in your area. We only represent the organizations we are contracted with, so other plans and products may be available to you. Please contact Medicare.gov, 1‑800‑MEDICARE, or your local State Health Insurance Program (SHIP) to get information on all of your options.'] },
     dental: { kind: 'quote', es: 'Dental y visión', en: 'Dental and vision', fields: [
       f('people', 'Personas a cubrir', 'People to cover', 'number', { req: 1, min: 1, max: 12, agesGroup: 1 }),
       sel('interest', 'Qué te interesa', 'Interested in', [['d', 'Dental', 'Dental'], ['v', 'Visión', 'Vision'], ['b', 'Ambos', 'Both']], { req: 1 })] },
@@ -95,7 +98,7 @@
       f('name', 'Nombre', 'Name', 'text', { req: 1, ac: 'name' }),
       f('phone', 'Teléfono', 'Phone', 'tel', { req: 1, ac: 'tel' }),
       f('email', 'Correo', 'Email', 'email', { req: 1, ac: 'email' }),
-      f('state', 'Estado', 'State', 'text', { req: 1, ac: 'address-level1' }),
+      stateField(),
       sel('status', 'Situación', 'Status', [['lic', 'Tengo licencia', 'Licensed'], ['study', 'Estoy estudiando', 'Studying'], ['none', 'Sin licencia', 'Not licensed'], ['agency', 'Tengo una agencia', 'I own an agency']], { req: 1 }),
       sel('ltype', 'Tipo de licencia', 'License type', [['h', 'Salud', 'Health'], ['l', 'Vida', 'Life'], ['b', 'Ambas', 'Both']], { req: 1, show: v => v.status === 'lic' }),
       f('years', 'Años de experiencia', 'Years of experience', 'number', { min: 0, max: 60, show: v => v.status === 'lic' }),
@@ -111,9 +114,22 @@
     email: ['Escribe un correo válido.', 'Enter a valid email address.'],
     pick: ['Selecciona una opción.', 'Please select an option.'],
     check: ['Debes aceptar para continuar.', 'You must agree to continue.'],
+    number: ['Escribe un número válido.', 'Enter a valid number.'],
+    zip: ['Escribe un código postal de 5 dígitos.', 'Enter a 5-digit ZIP code.'],
     fail: ['No se pudo registrar la solicitud. Intenta de nuevo o llama al +1 (509) 537-9608.', 'Could not register your request. Please retry or call +1 (509) 537-9608.']
   };
   const m = k => MSG[k][en() ? 1 : 0];
+  // Mensaje de validación en el idioma del sitio (no el del navegador)
+  const invalidMsg = input => {
+    const v = input.validity;
+    if (v.valueMissing) return input.tagName === 'SELECT' ? m('pick') : m('fill');
+    if (v.typeMismatch) return m('email');
+    if (v.patternMismatch) return m('zip');
+    if (v.badInput || v.stepMismatch) return m('number');
+    if (v.rangeUnderflow) return L('El valor mínimo es ' + input.min + '.', 'The minimum value is ' + input.min + '.');
+    if (v.rangeOverflow) return L('El valor máximo es ' + input.max + '.', 'The maximum value is ' + input.max + '.');
+    return '';
+  };
 
   let current = null, values = {}, requestId = null, lastSig = '';
   const node = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -150,7 +166,9 @@
       if (fd.type === 'select') {
         input = node('select');
         if (!fd.opts.some(o => o[0] === '')) input.add(new Option(L('Selecciona', 'Select an option'), ''));
-        fd.opts.forEach(o => input.add(new Option(L(o[1], o[2]), o[0])));
+        const opts = fd.sort ? [...fd.opts].sort((a, b) => L(a[1], a[2]).localeCompare(L(b[1], b[2]), en() ? 'en' : 'es')) : fd.opts;
+        opts.forEach(o => input.add(new Option(L(o[1], o[2]), o[0])));
+        if (fd.ac) input.autocomplete = fd.ac;
       } else if (fd.type === 'textarea') {
         input = node('textarea'); input.rows = 2; input.maxLength = fd.max || 400;
       } else {
@@ -158,14 +176,12 @@
         input.maxLength = fd.max && fd.type === 'text' ? fd.max : 100;
         if (fd.type === 'number') { input.min = fd.min ?? 0; input.max = fd.max ?? 999; input.inputMode = 'numeric'; delete input.maxLength; }
         if (fd.ac) input.autocomplete = fd.ac;
+        if (fd.zip) { input.pattern = '\\d{5}(-\\d{4})?'; input.inputMode = 'numeric'; }
       }
       input.name = fd.name;
       if (fd.req) input.required = true;
       if (values[fd.name] !== undefined) input.value = values[fd.name];
-      input.addEventListener('invalid', () => {
-        const v = input.validity;
-        input.setCustomValidity(v.valueMissing ? (fd.type === 'select' ? m('pick') : m('fill')) : v.typeMismatch ? m('email') : '');
-      });
+      input.addEventListener('invalid', () => input.setCustomValidity(invalidMsg(input)));
       input.addEventListener('input', () => { input.setCustomValidity(''); values[fd.name] = input.value; if (list.some(x => x.show)) toggle(); if (fd.agesGroup) buildAges(); });
       label.append(input);
       wrap.append(label);
@@ -181,7 +197,7 @@
             lab.append(node('span', '', L('Edad de la persona ', 'Age of person ') + i));
             const a = node('input'); a.type = 'number'; a.name = 'age_' + i; a.min = 0; a.max = 120; a.inputMode = 'numeric'; a.required = true;
             if (values['age_' + i] !== undefined) a.value = values['age_' + i];
-            a.addEventListener('invalid', () => a.setCustomValidity(a.validity.valueMissing ? m('fill') : ''));
+            a.addEventListener('invalid', () => a.setCustomValidity(invalidMsg(a)));
             a.addEventListener('input', () => { a.setCustomValidity(''); values['age_' + i] = a.value; });
             lab.append(a); box.append(lab);
           }
@@ -248,7 +264,10 @@
     const get = k => (values[k] ?? '').toString().trim();
     const english = en();
     const agesOf = fd => Array.from({ length: Math.min(fd.max || 12, parseInt(values[fd.name], 10) || 0) }, (_, i) => get('age_' + (i + 1))).filter(Boolean).join(', ');
-    const waLines = rows.flatMap(fd => [(english ? fd.en : fd.es) + (/[?]$/.test(english ? fd.en : fd.es) ? ' ' : ': ') + text(fd, english ? 'en' : 'es'), ...(fd.agesGroup ? [(english ? 'Ages: ' : 'Edades: ') + agesOf(fd)] : [])]).filter(l => !/(: | )$/.test(l) && l.trim().length);
+    const consumed = ['people'];
+    const optFd = rows.find(fd => fd.name === 'interest' || fd.name === 'looking');
+    if (optFd) consumed.push(optFd.name);
+    const waLines = rows.filter(fd => !consumed.includes(fd.name)).map(fd => (english ? fd.en : fd.es) + (/[?]$/.test(english ? fd.en : fd.es) ? ' ' : ': ') + text(fd, english ? 'en' : 'es')).filter(l => !/(: | )$/.test(l) && l.trim().length);
     const panelLines = rows.flatMap(fd => [fd.es + ': ' + text(fd, 'es'), ...(fd.agesGroup ? ['Edades: ' + agesOf(fd)] : [])]).filter(l => !/: $/.test(l));
     const extra = [];
     if (svc.own !== true) {
@@ -257,34 +276,43 @@
       if (tm && tm[0]) extra.push('Mejor horario: ' + tm[1]);
     }
     if (get('note')) panelLines.push('Comentario: ' + get('note'));
-    const place = [get('state'), get('zip')].filter(Boolean).join(', ');
+    const stateFd = list.find(x => x.name === 'state');
+    const stateName = lang => (stateFd ? text(stateFd, lang) : get('state'));
+    const place = [stateName(english ? 'en' : 'es'), get('zip')].filter(Boolean).join(', ');
     const svcName = english ? svc.en : svc.es;
+    const TIMEWORD = { am: ['por la mañana', 'morning'], pm: ['por la tarde', 'afternoon'], eve: ['por la noche', 'evening'] };
+    const tw = TIMEWORD[get('time')];
+    const timeS = tw ? (english ? 'Best time to reach me: ' + tw[1] + '.' : 'Prefiero que me contacten ' + tw[0] + '.') : '';
     let msg;
     if (svc.kind === 'recruit') {
       msg = english
-        ? `Hi, I’m ${get('name')} from ${get('state')}. I’m interested in joining the Ocando Insurance team.`
-        : `Hola, soy ${get('name')} de ${get('state')}. Me interesa unirme al equipo de Ocando Insurance.`;
+        ? `Hi, I’m ${get('name')} from ${stateName('en')}. I’m interested in joining the Ocando Insurance team.`
+        : `Hola, soy ${get('name')} de ${stateName('es')}. Me interesa unirme al equipo de Ocando Insurance.`;
     } else if (svc.kind === 'support') {
-      msg = english
+      msg = [english
         ? `Hi, I’m ${get('name')} from ${place}. I’m an Ocando Insurance client and I need help with my insurance.`
-        : `Hola, soy ${get('name')} de ${place}. Soy cliente de Ocando Insurance y necesito ayuda con mi seguro.`;
+        : `Hola, soy ${get('name')} de ${place}. Soy cliente de Ocando Insurance y necesito ayuda con mi seguro.`, timeS].filter(Boolean).join(' ');
     } else {
-      msg = english
-        ? `Hi, I’m ${get('name')} from ${place}. I’m interested in ${svcName}.`
-        : `Hola, soy ${get('name')} de ${place}. Me interesa ${svcName}.`;
+      const optTxt = optFd ? text(optFd, english ? 'en' : 'es') : '';
+      const pf = rows.find(fd => fd.name === 'people');
+      const n = pf ? parseInt(values.people, 10) || 0 : 0;
+      const ages = pf ? agesOf(pf) : '';
+      const peopleS = !n ? '' : english
+        ? `We are ${n} ${n === 1 ? 'person' : 'people'}${ages ? ' (ages: ' + ages + ')' : ''}.`
+        : `Somos ${n} ${n === 1 ? 'persona' : 'personas'}${ages ? ' (edades: ' + ages + ')' : ''}.`;
+      const head = english
+        ? `Hi, I’m ${get('name')} from ${place}. I’m interested in ${svcName}${optTxt ? ': ' + optTxt : ''}.`
+        : `Hola, soy ${get('name')} de ${place}. Me interesa ${svcName}${optTxt ? ': ' + optTxt : ''}.`;
+      msg = [head, peopleS, timeS].filter(Boolean).join(' ');
     }
     const tail = [];
-    if (svc.kind !== 'recruit') {
-      const tm = TIME.find(x => x[0] === get('time'));
-      if (tm && tm[0]) tail.push((english ? 'Best time to reach me: ' : 'Prefiero que me contacten: ') + (english ? tm[2] : tm[1]).toLowerCase());
-      tail.push((english ? 'Preferred language: ' : 'Idioma preferido: ') + (get('lang') === 'en' ? 'English' : 'Español'));
-    }
+    if (svc.kind !== 'recruit') tail.push((english ? 'Preferred language: ' : 'Idioma preferido: ') + (get('lang') === 'en' ? 'English' : 'Español'));
     if (get('note')) tail.push((english ? 'Comments: ' : 'Comentario: ') + get('note'));
     tail.push((english ? 'Phone: ' : 'Teléfono: ') + get('phone'));
     const wa = [msg, ...waLines, ...tail].join('\n');
 
     const payload = {
-      category: svc.kind, person: get('name'), telephone: get('phone'), region_name: get('state'),
+      category: svc.kind, person: get('name'), telephone: get('phone'), region_name: stateName('es'),
       city_name: get('zip'), email_address: get('email'),
       interest: svc.kind === 'recruit' ? 'Únete al equipo · ' + (text(list.find(x => x.name === 'status'), 'es') || '') : SERVICES[current.key].es,
       comment_text: [...extra, ...panelLines].join(' | ').slice(0, 1500), consent: true
@@ -292,13 +320,18 @@
     const sig = JSON.stringify(payload);
     if (sig !== lastSig || !requestId) { lastSig = sig; requestId = crypto.randomUUID(); }
     btn.disabled = true;
+    // Se intenta registrar la solicitud, pero un fallo del registro nunca debe impedir que el cliente
+    // continúe por WhatsApp (el mensaje ya lleva todos los datos).
+    const save = body => ocCall('/rest/v1/rpc/oc_submit', 'POST', { request_id: requestId, ...body });
     try {
-      await ocCall('/rest/v1/rpc/oc_submit', 'POST', { request_id: requestId, ...payload });
+      await save(payload);
     } catch (err) {
-      console.error('oc_submit', err);
-      btn.disabled = false;
-      alert(m('fail') + (err && err.message ? '\n(' + err.message + ')' : ''));
-      return;
+      let last = err;
+      // Si la base de datos aún no tiene el límite ampliado (update-2026-12.sql), se reintenta con un comentario corto.
+      if (/inv[aá]lid/i.test((err && err.message) || '') && payload.comment_text.length > 400) {
+        try { await save({ ...payload, comment_text: payload.comment_text.slice(0, 400) }); last = null; } catch (err2) { last = err2; }
+      }
+      if (last) console.error('oc_submit', last);
     }
     btn.disabled = false;
     dlg.close();
