@@ -527,7 +527,7 @@ dialog#oc-dialog form .btn{justify-self:start}
 
 /* Nuestro equipo: foto grupal */
 .team-photo{margin:2.4rem 0 0}
-.team-photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:26px;border:1.5px solid #e3af64;box-shadow:0 30px 60px -34px rgba(0,25,68,.55)}
+.team-photo img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:26px;border:1.5px solid #e3af64;box-shadow:0 30px 60px -34px rgba(0,25,68,.55)}
 
 /* ---------- Aviso legal del pie ---------- */
 .legal .legal__label{font-family:var(--font-sans);font-size:.72rem;line-height:1.2;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:0 0 .5rem}
